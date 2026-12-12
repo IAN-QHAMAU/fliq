@@ -13,7 +13,10 @@ export type HeroItem = Title & { logoPath: string | null; videos: Video[]; runti
 
 export function Hero({ items }: { items: HeroItem[] }) {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [watching, setWatching] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const paused = hidden || watching || hovering;
 
   useEffect(() => {
     if (paused || items.length < 2) return;
@@ -22,7 +25,7 @@ export function Hero({ items }: { items: HeroItem[] }) {
   }, [i, paused, items.length]);
 
   useEffect(() => {
-    const onVis = () => setPaused(document.hidden);
+    const onVis = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
@@ -67,7 +70,7 @@ export function Hero({ items }: { items: HeroItem[] }) {
         </div>
         <p className="hero-overview">{cur.overview}</p>
         <div className="hero-cta">
-          <TrailerButton videos={cur.videos} title={cur.title} variant="primary" label="Play trailer" />
+          <TrailerButton videos={cur.videos} title={cur.title} variant="primary" label="Play trailer" onOpenChange={setWatching} />
           <Link href={hrefFor(cur)} className="btn btn-ghost"><I.Info /> Details</Link>
           <WatchlistButton
             compact
@@ -76,7 +79,7 @@ export function Hero({ items }: { items: HeroItem[] }) {
         </div>
       </div>
 
-      <div className="hero-dots" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="hero-dots" onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}>
         {items.map((t, idx) => (
           <button key={t.id} className={idx === i ? "active" : ""} aria-label={`Show ${t.title}`} onClick={() => setI(idx)} />
         ))}

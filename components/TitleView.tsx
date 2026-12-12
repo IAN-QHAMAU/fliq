@@ -12,7 +12,9 @@ import { ShareButton } from "./ShareButton";
 import * as I from "./Icons";
 
 export function TitleView({ d, providers, region }: { d: TitleDetail; providers: Providers | null; region: string }) {
-  const firstStream = providers?.stream[0] ?? providers?.free[0];
+  // A free (or ad-supported) legal option beats a subscription, so lead with it.
+  const firstFree = providers?.free[0];
+  const firstStream = firstFree ?? providers?.stream[0];
   const released = d.date && d.date <= new Date().toISOString().slice(0, 10);
 
   return (
@@ -50,7 +52,7 @@ export function TitleView({ d, providers, region }: { d: TitleDetail; providers:
             <div className="hero-cta">
               {firstStream && providers && (
                 <a className="btn btn-accent" href={providers.link} target="_blank" rel="noreferrer">
-                  <I.Play /> Watch on {firstStream.name}
+                  <I.Play /> {firstFree ? `Watch free on ${firstFree.name}` : `Watch on ${firstStream.name}`}
                 </a>
               )}
               <TrailerButton videos={d.videos} title={d.title} variant={firstStream ? "ghost" : "primary"} label="Trailer" />

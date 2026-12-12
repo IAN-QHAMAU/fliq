@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Video } from "@/lib/types";
 import * as I from "./Icons";
@@ -52,15 +52,41 @@ export function TrailerModal({ videos, title, onClose }: { videos: Video[]; titl
   );
 }
 
-export function TrailerButton({ videos, title, variant = "ghost", label = "Trailer" }: { videos: Video[]; title: string; variant?: "ghost" | "primary" | "line"; label?: string }) {
+export function TrailerButton({
+  videos,
+  title,
+  variant = "ghost",
+  label = "Trailer",
+  onOpenChange,
+}: {
+  videos: Video[];
+  title: string;
+  variant?: "ghost" | "primary" | "line";
+  label?: string;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
+  // Snapshot the list when opened so a parent re-render can never swap the playing video.
+  const [playing, setPlaying] = useState<Video[]>([]);
+  const close = useCallback(() => {
+    setOpen(false);
+    onOpenChange?.(false);
+  }, [onOpenChange]);
   if (!videos.length) return null;
   return (
     <>
-      <button type="button" className={`btn btn-${variant}`} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={`btn btn-${variant}`}
+        onClick={() => {
+          setPlaying(videos);
+          setOpen(true);
+          onOpenChange?.(true);
+        }}
+      >
         <I.Play /> {label}
       </button>
-      {open && <TrailerModal videos={videos} title={title} onClose={() => setOpen(false)} />}
+      {open && <TrailerModal videos={playing} title={title} onClose={close} />}
     </>
   );
 }
