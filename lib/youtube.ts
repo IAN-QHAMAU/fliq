@@ -8,7 +8,6 @@ import "server-only";
 export const FREE_CHANNELS: { handle: string; name: string }[] = [
   { handle: "@Popcornflix", name: "Popcornflix" },
   { handle: "@FilmRiseMovies", name: "FilmRise Movies" },
-  { handle: "@ParamountMovies", name: "Paramount Movies" },
 ];
 
 const API = "https://www.googleapis.com/youtube/v3";
