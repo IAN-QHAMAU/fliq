@@ -4,7 +4,7 @@ import { PosterCard, WideCard } from "@/components/Card";
 import { MoodStrip } from "@/components/MoodStrip";
 import { ContinueRow } from "@/components/ContinueRow";
 import { SetupNotice } from "@/components/SetupNotice";
-import { getAiringTv, getHeroExtras, getNowPlaying, getPopular, getTopRated, getTrending, getUpcoming, hasTmdbKey } from "@/lib/tmdb";
+import { getAiringTv, getFree, getHeroExtras, getNowPlaying, getPopular, getTopRated, getTrending, getUpcoming, hasTmdbKey } from "@/lib/tmdb";
 import { getRegion } from "@/lib/region";
 import type { Title } from "@/lib/types";
 
@@ -14,7 +14,7 @@ export default async function HomePage() {
   const region = await getRegion();
   if (!hasTmdbKey()) return <SetupNotice />;
 
-  const [trending, trendingDay, nowPlaying, upcoming, popularTv, topMovies, topTv, airing] = await Promise.all([
+  const [trending, trendingDay, nowPlaying, upcoming, popularTv, topMovies, topTv, airing, freeMovies, freeTv] = await Promise.all([
     safe(getTrending("all", "week"), [] as Title[]),
     safe(getTrending("all", "day"), [] as Title[]),
     safe(getNowPlaying(region), [] as Title[]),
@@ -23,6 +23,8 @@ export default async function HomePage() {
     safe(getTopRated("movie"), [] as Title[]),
     safe(getTopRated("tv"), [] as Title[]),
     safe(getAiringTv(), [] as Title[]),
+    safe(getFree("movie", region).then((r) => r.items), [] as Title[]),
+    safe(getFree("tv", region).then((r) => r.items), [] as Title[]),
   ]);
 
   // Thin local listings (common outside the US): top up with worldwide titles.
@@ -51,10 +53,20 @@ export default async function HomePage() {
         <Row title="In theaters now" href="/discover/list/now-playing">
           {theaters.map((t) => <WideCard key={t.id} t={t} />)}
         </Row>
+        {freeMovies.length > 0 && (
+          <Row title="Free to watch" href="/discover/list/free-movies" variant="poster">
+            {freeMovies.map((t) => <PosterCard key={t.id} t={t} />)}
+          </Row>
+        )}
         <MoodStrip />
         <Row title="Binge-worthy series" href="/discover/list/popular-tv" variant="poster">
           {popularTv.map((t) => <PosterCard key={t.id} t={t} />)}
         </Row>
+        {freeTv.length > 0 && (
+          <Row title="Free series" href="/discover/list/free-tv">
+            {freeTv.map((t) => <WideCard key={t.id} t={t} />)}
+          </Row>
+        )}
         <Row title="New episodes this week" href="/discover/list/airing">
           {airing.map((t) => <WideCard key={t.id} t={t} />)}
         </Row>

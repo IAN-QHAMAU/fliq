@@ -100,6 +100,14 @@ export async function discover(
   return { items: data.results.map((r) => toTitle(r, type)).filter(usable), totalPages: Math.min(data.total_pages, 500) };
 }
 
+/** Titles a region can stream legally at no cost (free or ad-supported services such as Tubi, Pluto TV, Plex, Crunchyroll). */
+export const freeParams = (region: string) => ({
+  watch_region: region,
+  with_watch_monetization_types: "free|ads",
+  "vote_count.gte": 50,
+});
+export const getFree = (type: MediaType, region: string, page = 1) => discover(type, freeParams(region), page);
+
 export async function search(query: string, page = 1) {
   const data = await tmdb<{ results: (RawItem & { media_type: string; profile_path?: string; known_for_department?: string })[]; total_pages: number }>(
     "/search/multi",
