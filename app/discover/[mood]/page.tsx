@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PosterCard } from "@/components/Card";
+import { Pager } from "@/components/Pager";
+import { SetupNotice } from "@/components/SetupNotice";
+import { getMood } from "@/lib/genres";
+import { discover, hasTmdbKey } from "@/lib/tmdb";
+import type { MediaType } from "@/lib/types";
+
+type Props = { params: Promise<{ mood: string }>; searchParams: Promise<{ type?: string; page?: string; sort?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const m = getMood((await params).mood);
+  return { title: m ? `${m.label} picks` : "Discover" };
+}
+
+const SORTS = [
+  { v: "popularity.desc", l: "Popular" },
+  { v: "vote_average.desc", l: "Top rated" },
+  { v: "newest", l: "Newest" },
+];
+
+export default async function MoodPage({ params, searchParams }: Props) {
+  const mood = getMood((await params).mood);
+  if (!mood) notFound();
+  if (!hasTmdbKey()) return <SetupNotice />;
+  const sp = await searchParams;
+  const type: MediaType = sp.type === "tv" ? "tv" : "movie";
+  const page = Math.max(1, Number(sp.page) || 1);
+  const sort = SORTS.some((s) => s.v === sp.sort) ? sp.sort! : "popularity.desc";
+  const today = new Date().toISOString().slice(0, 10);
+  const sortParams =
+    sort === "newest"
+      ? { sort_by: type === "movie" ? "primary_release_date.desc" : "first_air_date.desc", [type === "movie" ? "primary_release_date.lte" : "first_air_date.lte"]: today, "vote_count.gte": 40 }
+      : sort === "vote_average.desc"
+        ? { sort_by: "vote_average.desc", "vote_count.gte": 800 }
+        : {};
+  const { items, totalPages } = await discover(type, { ...mood[type], ...sortParams }, page).catch(() => ({ items: [], totalPages: 0 }));
+  const base = (o: Record<string, string>) => `/discover/${mood.slug}?${new URLSearchParams({ type, sort, ...o })}`;
+
+  return (
+    <div className="page">
+      <Link href="/discover" className="row-link" style={{ marginLeft: 0 }}>← All moods</Link>
+      <h1 className="page-title display"><span aria-hidden="true">{mood.emoji}</span> {mood.label}</h1>
+      <p className="muted" style={{ fontSize: 17, marginTop: 0 }}>{mood.blurb}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "22px 0 28px" }}>
+        <Link className="chip" aria-current={type === "movie" ? "page" : undefined} href={base({ type: "movie" })}>Films</Link>
+        <Link className="chip" aria-current={type === "tv" ? "page" : undefined} href={base({ type: "tv" })}>Series</Link>
+        <span style={{ width: 1, background: "var(--line-2)", margin: "0 6px" }} />
+        {SORTS.map((s) => (
+          <Link key={s.v} className="chip" aria-current={sort === s.v ? "page" : undefined} href={base({ sort: s.v })}>{s.l}</Link>
+        ))}
+      </div>
+      {items.length ? (
+        <div className="grid">{items.map((t) => <PosterCard key={t.id} t={t} />)}</div>
+      ) : (
+        <div className="empty"><h3>Nothing here yet</h3>Try another mood or switch between films and series.</div>
+      )}
+      <Pager page={page} totalPages={totalPages} base={base({})} />
+    </div>
+  );
+}

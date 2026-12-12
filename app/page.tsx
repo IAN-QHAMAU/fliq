@@ -1,0 +1,66 @@
+import { Hero, type HeroItem } from "@/components/Hero";
+import { Row } from "@/components/Row";
+import { PosterCard, WideCard } from "@/components/Card";
+import { MoodStrip } from "@/components/MoodStrip";
+import { ContinueRow } from "@/components/ContinueRow";
+import { SetupNotice } from "@/components/SetupNotice";
+import { getAiringTv, getHeroExtras, getNowPlaying, getPopular, getTopRated, getTrending, getUpcoming, hasTmdbKey } from "@/lib/tmdb";
+import { getRegion } from "@/lib/region";
+import type { Title } from "@/lib/types";
+
+const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
+
+export default async function HomePage() {
+  const region = await getRegion();
+  if (!hasTmdbKey()) return <SetupNotice />;
+
+  const [trending, trendingDay, nowPlaying, upcoming, popularTv, topMovies, topTv, airing] = await Promise.all([
+    safe(getTrending("all", "week"), [] as Title[]),
+    safe(getTrending("all", "day"), [] as Title[]),
+    safe(getNowPlaying(region), [] as Title[]),
+    safe(getUpcoming(region), [] as Title[]),
+    safe(getPopular("tv"), [] as Title[]),
+    safe(getTopRated("movie"), [] as Title[]),
+    safe(getTopRated("tv"), [] as Title[]),
+    safe(getAiringTv(), [] as Title[]),
+  ]);
+
+  const heroBase = trending.filter((t) => t.backdropPath).slice(0, 6);
+  const extras = await Promise.all(heroBase.map((t) => getHeroExtras(t.mediaType, t.id)));
+  const heroItems: HeroItem[] = heroBase.map((t, i) => ({ ...t, ...extras[i] }));
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = upcoming.filter((t) => t.date > today);
+
+  return (
+    <>
+      <Hero items={heroItems} />
+      <div className="rows">
+        <ContinueRow />
+        <Row title="Top 10 today" variant="top10">
+          {trendingDay.filter((t) => t.posterPath).slice(0, 10).map((t, i) => <PosterCard key={`${t.mediaType}-${t.id}`} t={t} rank={i + 1} />)}
+        </Row>
+        <Row title="In theaters now" href="/discover/list/now-playing">
+          {nowPlaying.map((t) => <WideCard key={t.id} t={t} />)}
+        </Row>
+        <MoodStrip />
+        <Row title="Binge-worthy series" href="/discover/list/popular-tv" variant="poster">
+          {popularTv.map((t) => <PosterCard key={t.id} t={t} />)}
+        </Row>
+        <Row title="New episodes this week" href="/discover/list/airing">
+          {airing.map((t) => <WideCard key={t.id} t={t} />)}
+        </Row>
+        {soon.length > 0 && (
+          <Row title="Coming soon" href="/discover/list/upcoming">
+            {soon.map((t) => <WideCard key={t.id} t={t} />)}
+          </Row>
+        )}
+        <Row title="All-time great films" href="/discover/list/top-movies" variant="poster">
+          {topMovies.map((t) => <PosterCard key={t.id} t={t} />)}
+        </Row>
+        <Row title="Acclaimed series" href="/discover/list/top-tv">
+          {topTv.map((t) => <WideCard key={t.id} t={t} />)}
+        </Row>
+      </div>
+    </>
+  );
+}
