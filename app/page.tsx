@@ -8,7 +8,7 @@ import { getAiringTv, getHeroExtras, getNowPlaying, getPopular, getTopRated, get
 import { getRegion } from "@/lib/region";
 import type { Title } from "@/lib/types";
 
-const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
+const safe = <T,>(p: Promise<T>, fallback: T) => p.catch((e) => { console.error("[home]", e?.message); return fallback; });
 
 export default async function HomePage() {
   const region = await getRegion();
@@ -25,11 +25,20 @@ export default async function HomePage() {
     safe(getAiringTv(), [] as Title[]),
   ]);
 
+  // Thin local listings (common outside the US): top up with worldwide titles.
+  let theaters = nowPlaying;
+  if (theaters.length < 8) {
+    const world = await safe(getNowPlaying(), [] as Title[]);
+    theaters = [...theaters, ...world.filter((w) => !theaters.some((t) => t.id === w.id))];
+  }
+
   const heroBase = trending.filter((t) => t.backdropPath).slice(0, 6);
   const extras = await Promise.all(heroBase.map((t) => getHeroExtras(t.mediaType, t.id)));
   const heroItems: HeroItem[] = heroBase.map((t, i) => ({ ...t, ...extras[i] }));
   const today = new Date().toISOString().slice(0, 10);
-  const soon = upcoming.filter((t) => t.date > today);
+  let soon = upcoming.filter((t) => t.date > today);
+  // Some countries have no upcoming list on TMDB; fall back to worldwide releases.
+  if (!soon.length) soon = (await safe(getUpcoming(), [] as Title[])).filter((t) => t.date > today);
 
   return (
     <>
@@ -40,7 +49,7 @@ export default async function HomePage() {
           {trendingDay.filter((t) => t.posterPath).slice(0, 10).map((t, i) => <PosterCard key={`${t.mediaType}-${t.id}`} t={t} rank={i + 1} />)}
         </Row>
         <Row title="In theaters now" href="/discover/list/now-playing">
-          {nowPlaying.map((t) => <WideCard key={t.id} t={t} />)}
+          {theaters.map((t) => <WideCard key={t.id} t={t} />)}
         </Row>
         <MoodStrip />
         <Row title="Binge-worthy series" href="/discover/list/popular-tv" variant="poster">

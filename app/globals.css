@@ -418,11 +418,12 @@ body::after {
 .rows { counter-reset: reel; }
 .rows > section, .rows > .reel { counter-increment: reel; }
 .row-head { align-items: center; }
-.row-head::before {
+.rows .row-head::before {
   content: counter(reel, decimal-leading-zero); font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent);
   padding: 3px 7px; border: 1px solid rgba(255,71,87,.35); border-radius: 6px; line-height: 1;
 }
-.page .row-head::before, .section .row-head::before { display: none; }
+.row-head::before { display: none; }
+.rows .row-head::before { display: inline-block; }
 .row-title { font-size: clamp(20px, 2vw, 26px); }
 .row-head .row-rule { flex: 1; height: 1px; background: var(--line); margin: 0 4px; }
 
@@ -491,4 +492,15 @@ body::after {
   .mood.big .mood-stub svg { width: 70px; height: 56px; }
   .mood.big .mood-text strong { font-size: 18px; }
   .mood.big .mood-text small { font-size: 12px; }
+}
+
+/* Grid children must be allowed to shrink, or horizontal scrollers stretch the page. */
+.rows { grid-template-columns: minmax(0, 1fr); }
+.rows > *, .scroller, .moods, .cast { min-width: 0; }
+
+.moods { scroll-padding-inline: var(--pad); }
+@media (max-width: 820px) {
+  .rows { margin-top: 4px; }
+  .hero-dots { bottom: 18px; }
+  .hero-body { bottom: 48px; }
 }
