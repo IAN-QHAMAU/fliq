@@ -24,7 +24,12 @@ export function TitleView({ d, providers, region }: { d: TitleDetail; providers:
             {d.posterPath && <img src={img(d.posterPath, "w500")!} srcSet={posterSrcSet(d.posterPath)} sizes="270px" alt={`${d.title} poster`} />}
           </div>
           <div>
-            <p className="eyebrow">{d.mediaType === "tv" ? "Series" : "Film"}{!released && d.date ? " · Coming soon" : ""}</p>
+            <div className="slate">
+              <span className="hi">{d.mediaType === "tv" ? "Series" : "Film"}</span>
+              {!released && d.date ? <span>Coming soon</span> : <span>{year(d.date) || "TBA"}</span>}
+              {d.runtime ? <span>{runtimeLabel(d.runtime)}{d.mediaType === "tv" ? " / ep" : ""}</span> : null}
+              {d.certification && <span>{d.certification}</span>}
+            </div>
             {d.logoPath ? (
               <h1 style={{ margin: "10px 0 0" }}>
                 <img className="detail-logo" src={img(d.logoPath, "w500")!} srcSet={`${img(d.logoPath, "w500")} 1x, ${img(d.logoPath, "original")} 2x`} alt={d.title} />

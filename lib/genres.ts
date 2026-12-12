@@ -12,8 +12,10 @@ export const genreName = (ids: number[]) => ids.map((i) => GENRES[i]).filter(Boo
 
 export type Mood = {
   slug: string;
+  /** Stub's expression + ticket colour for this mood */
+  stub: import("@/components/Stub").Mood;
+  tint: string;
   label: string;
-  emoji: string;
   blurb: string;
   /** TMDB discover params per media type */
   movie: Record<string, string | number>;
@@ -22,25 +24,25 @@ export type Mood = {
 };
 
 export const MOODS: Mood[] = [
-  { slug: "adrenaline", label: "Adrenaline", emoji: "⚡", blurb: "Car chases, heists and wall-to-wall action.", hue: 12,
+  { slug: "adrenaline", stub: "determined", tint: "#FF8A3D", label: "Adrenaline", blurb: "Car chases, heists and wall-to-wall action.", hue: 12,
     movie: { with_genres: "28|53" }, tv: { with_genres: "10759" } },
-  { slug: "feel-good", label: "Feel-good", emoji: "☀️", blurb: "Warm, funny and easy on the heart.", hue: 45,
+  { slug: "feel-good", stub: "happy", tint: "#FFD27A", label: "Feel-good", blurb: "Warm, funny and easy on the heart.", hue: 45,
     movie: { with_genres: "35|10751", without_genres: "27,53" }, tv: { with_genres: "35", without_genres: "80" } },
-  { slug: "mind-bending", label: "Mind-bending", emoji: "🌀", blurb: "Twists, puzzles and big ideas.", hue: 265,
+  { slug: "mind-bending", stub: "dizzy", tint: "#B9A6FF", label: "Mind-bending", blurb: "Twists, puzzles and big ideas.", hue: 265,
     movie: { with_genres: "878,9648" }, tv: { with_genres: "10765|9648" } },
-  { slug: "after-dark", label: "After dark", emoji: "🕯️", blurb: "Horror and dread for brave nights.", hue: 0,
+  { slug: "after-dark", stub: "scared", tint: "#9FB3C8", label: "After dark", blurb: "Horror and dread for brave nights.", hue: 0,
     movie: { with_genres: "27" }, tv: { with_genres: "9648", with_keywords: "9882|6152" } },
-  { slug: "heart-eyes", label: "Heart eyes", emoji: "💘", blurb: "Romance, swoons and slow burns.", hue: 330,
+  { slug: "heart-eyes", stub: "love", tint: "#FF9EBB", label: "Heart eyes", blurb: "Romance, swoons and slow burns.", hue: 330,
     movie: { with_genres: "10749" }, tv: { with_genres: "18", with_keywords: "9840" } },
-  { slug: "edge-of-seat", label: "Edge of seat", emoji: "🔪", blurb: "Crime and thrillers you can't pause.", hue: 200,
+  { slug: "edge-of-seat", stub: "tense", tint: "#7FD1FF", label: "Edge of seat", blurb: "Crime and thrillers you can't pause.", hue: 200,
     movie: { with_genres: "80|53" }, tv: { with_genres: "80" } },
-  { slug: "epic-worlds", label: "Epic worlds", emoji: "🐉", blurb: "Fantasy, sci-fi and grand adventures.", hue: 150,
+  { slug: "epic-worlds", stub: "wonder", tint: "#7DE3B0", label: "Epic worlds", blurb: "Fantasy, sci-fi and grand adventures.", hue: 150,
     movie: { with_genres: "14|12" }, tv: { with_genres: "10765" } },
-  { slug: "animated", label: "Animated", emoji: "🎨", blurb: "Gorgeous animation for every age.", hue: 290,
+  { slug: "animated", stub: "wink", tint: "#F7B7FF", label: "Animated", blurb: "Gorgeous animation for every age.", hue: 290,
     movie: { with_genres: "16" }, tv: { with_genres: "16" } },
-  { slug: "true-stories", label: "True stories", emoji: "📽️", blurb: "Documentaries and history.", hue: 30,
+  { slug: "true-stories", stub: "nerd", tint: "#FFE29A", label: "True stories", blurb: "Documentaries and history.", hue: 30,
     movie: { with_genres: "99|36" }, tv: { with_genres: "99" } },
-  { slug: "cry-it-out", label: "Cry it out", emoji: "🥲", blurb: "Big, moving dramas.", hue: 220,
+  { slug: "cry-it-out", stub: "teary", tint: "#9EC5FF", label: "Cry it out", blurb: "Big, moving dramas.", hue: 220,
     movie: { with_genres: "18", without_genres: "35,28,27", "vote_average.gte": 7.2 }, tv: { with_genres: "18", "vote_average.gte": 7.8 } },
 ];
 

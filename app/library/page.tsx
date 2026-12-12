@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as I from "@/components/Icons";
+import { Empty } from "@/components/Empty";
 import {
   exportVaultItem, formatBytes, listVault, onVaultChange, probeVideo, removeVaultItem, requestPersistence,
   saveBlob, storageEstimate, updateVaultItem, type VaultItem,
@@ -160,11 +161,10 @@ export default function LibraryPage() {
       {items === null ? (
         <div className="grid wide">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ aspectRatio: "16/9" }} />)}</div>
       ) : shown.length === 0 ? (
-        <div className="empty">
-          <h3>{filter === "classic" ? "No saved classics yet" : "Your library is empty"}</h3>
+        <Empty mood={filter === "classic" ? "searching" : "popcorn"} color={filter === "classic" ? undefined : "#FFD27A"} title={filter === "classic" ? "No saved classics yet" : "Your library is empty"}>
           <p>{filter === "classic" ? "Open any classic and tap Save offline." : "Add a video above, or grab a free classic to watch offline."}</p>
-          <Link href="/classics" className="btn btn-line" style={{ marginTop: 12 }}><I.Film /> Browse classics</Link>
-        </div>
+          <Link href="/classics" className="btn btn-line"><I.Film /> Browse classics</Link>
+        </Empty>
       ) : (
         <div className="grid wide">
           {shown.map((it) => {

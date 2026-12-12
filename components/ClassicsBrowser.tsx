@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Classic } from "@/lib/archive";
 import { Search } from "./Icons";
+import { Empty } from "./Empty";
 
 export function ClassicsBrowser({ shelves }: { shelves: { slug: string; label: string }[] }) {
   const [shelf, setShelf] = useState("all");
@@ -66,7 +67,7 @@ export function ClassicsBrowser({ shelves }: { shelves: { slug: string; label: s
               </Link>
             ))}
       </div>
-      {items && items.length === 0 && !err && <div className="empty"><h3>No classics found</h3>Try a different title or shelf.</div>}
+      {items && items.length === 0 && !err && <Empty mood="searching" title="No classics found">Try a different title or shelf.</Empty>}
       {items && items.length > 0 && items.length < total && (
         <div className="pager"><button className="btn btn-line" onClick={() => setPage((p) => p + 1)}>Load more</button></div>
       )}

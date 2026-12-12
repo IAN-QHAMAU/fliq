@@ -37,10 +37,11 @@ export function Row({
     <section aria-labelledby={id}>
       <div className="row-head">
         <h2 id={id} className="row-title">{title}</h2>
+        <span className="row-rule" aria-hidden="true" />
         {href && (
-          <Link href={href} className="row-link">See all <Chevron width={14} height={14} /></Link>
+          <Link href={href} className="row-link" style={{ marginLeft: 0 }}>See all <Chevron width={14} height={14} /></Link>
         )}
-        <div className="row-arrows" style={href ? undefined : { marginLeft: "auto" }}>
+        <div className="row-arrows">
           <button type="button" aria-label={`Scroll ${title} left`} disabled={edges.start} onClick={() => page(-1)}><ChevronLeft /></button>
           <button type="button" aria-label={`Scroll ${title} right`} disabled={edges.end} onClick={() => page(1)}><Chevron /></button>
         </div>

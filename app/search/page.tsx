@@ -2,6 +2,7 @@ import { PosterCard } from "@/components/Card";
 import { SearchInput } from "@/components/SearchInput";
 import { SetupNotice } from "@/components/SetupNotice";
 import { MoodStrip } from "@/components/MoodStrip";
+import { Empty } from "@/components/Empty";
 import { hasTmdbKey, search, getTrending } from "@/lib/tmdb";
 import { img } from "@/lib/images";
 
@@ -19,7 +20,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <SearchInput initial={q} />
 
       {results && results.titles.length === 0 && (
-        <div className="empty"><h3>No matches for “{q}”</h3>Check the spelling, or try a shorter title.</div>
+        <Empty mood="searching" title={`No matches for “${q}”`}>Check the spelling, or try a shorter title.</Empty>
       )}
       {results && results.titles.length > 0 && (
         <div className="grid">{results.titles.map((t) => <PosterCard key={`${t.mediaType}-${t.id}`} t={t} />)}</div>

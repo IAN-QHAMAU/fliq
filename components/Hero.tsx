@@ -48,7 +48,13 @@ export function Hero({ items }: { items: HeroItem[] }) {
       ))}
 
       <div className="hero-body" key={cur.id}>
-        <p className="eyebrow" style={{ marginBottom: 12 }}>#{i + 1} trending this week</p>
+        <div className="slate" aria-label={`Number ${i + 1} trending this week`}>
+          <span className="hi">#{String(i + 1).padStart(2, "0")}</span>
+          <span>Trending</span>
+          <span>{cur.mediaType === "tv" ? "Series" : "Film"}</span>
+          {year(cur.date) && <span>{year(cur.date)}</span>}
+          {cur.runtime ? <span>{runtimeLabel(cur.runtime)}</span> : null}
+        </div>
         {cur.logoPath ? (
           <img className="hero-logo" src={img(cur.logoPath, "w500")!} srcSet={`${img(cur.logoPath, "w500")} 1x, ${img(cur.logoPath, "original")} 2x`} alt={cur.title} />
         ) : (
@@ -57,10 +63,7 @@ export function Hero({ items }: { items: HeroItem[] }) {
         <div className="hero-meta">
           {cur.voteAverage > 0 && <span className="rating"><I.Star />{cur.voteAverage.toFixed(1)}</span>}
           {cur.certification && <span className="badge">{cur.certification}</span>}
-          <span>{year(cur.date)}</span>
-          {cur.runtime ? <><span className="dot-sep" /><span>{runtimeLabel(cur.runtime)}</span></> : null}
-          {cur.genres.length ? <><span className="dot-sep" /><span>{cur.genres.join(", ")}</span></> : null}
-          {cur.mediaType === "tv" && <span className="badge">SERIES</span>}
+          {cur.genres.length ? <span>{cur.genres.join(" / ")}</span> : null}
         </div>
         <p className="hero-overview">{cur.overview}</p>
         <div className="hero-cta">
