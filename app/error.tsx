@@ -1,11 +1,15 @@
 "use client";
 
+import { Empty } from "@/components/Empty";
+
 export default function Error({ reset }: { error: Error; reset: () => void }) {
+  const offline = typeof navigator !== "undefined" && !navigator.onLine;
   return (
-    <div className="page empty" style={{ paddingTop: "calc(var(--nav-h) + 80px)" }}>
-      <h3>Something went wrong</h3>
-      <p>{typeof navigator !== "undefined" && !navigator.onLine ? "You’re offline. Your Library still works." : "Please try again."}</p>
-      <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={reset}>Try again</button>
+    <div className="page" style={{ paddingTop: "calc(var(--nav-h) + 60px)" }}>
+      <Empty mood={offline ? "offline" : "teary"} color={offline ? "#C9C7D1" : "#9EC5FF"} title="Something went wrong">
+        <p>{offline ? "You’re offline. Your Library still works." : "The reel jammed. Give it another go."}</p>
+        <button className="btn btn-primary" onClick={reset}>Try again</button>
+      </Empty>
     </div>
   );
 }

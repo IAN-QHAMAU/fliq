@@ -1,11 +1,17 @@
 import Link from "next/link";
 import * as I from "./Icons";
+import { Stub } from "./Stub";
 
 export function SetupNotice() {
   return (
     <div className="page" style={{ maxWidth: 760 }}>
-      <p className="eyebrow">One quick step</p>
-      <h1 className="page-title display">Connect TMDB</h1>
+      <div className="mood-head" style={{ marginBottom: 8 }}>
+        <Stub mood="searching" size={90} tilt={-6} />
+        <div>
+          <p className="eyebrow">One quick step</p>
+          <h1 className="page-title display" style={{ margin: "6px 0 0" }}>Connect TMDB</h1>
+        </div>
+      </div>
       <p className="muted" style={{ fontSize: 17 }}>
         fliq gets posters, trailers and “where to watch” data from The Movie Database. It needs a free API key.
       </p>

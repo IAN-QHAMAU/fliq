@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MOODS } from "@/lib/genres";
+import { MoodCard } from "@/components/MoodStrip";
 
 export const metadata = { title: "Discover" };
 
@@ -21,16 +22,8 @@ export default function DiscoverPage() {
       <h1 className="page-title display">Pick a mood.</h1>
       <p className="muted" style={{ maxWidth: 560, fontSize: 17 }}>Tell fliq how you feel and it’ll line up films and series to match.</p>
 
-      <div className="grid wide" style={{ marginTop: 28, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 240px), 1fr))" }}>
-        {MOODS.map((m) => (
-          <Link key={m.slug} href={`/discover/${m.slug}`} className="mood" style={{ ["--h" as string]: m.hue, height: 150 }}>
-            <span className="mood-emoji" aria-hidden="true">{m.emoji}</span>
-            <div>
-              <strong style={{ fontSize: 22 }}>{m.label}</strong>
-              <p className="muted" style={{ margin: "2px 0 0", fontSize: 13 }}>{m.blurb}</p>
-            </div>
-          </Link>
-        ))}
+      <div className="mood-grid">
+        {MOODS.map((m) => <MoodCard key={m.slug} m={m} big />)}
       </div>
 
       <h2 className="section-title" style={{ marginTop: 48 }}>Browse lists</h2>

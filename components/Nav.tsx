@@ -32,8 +32,7 @@ export function Nav() {
     <>
       <header className={`nav${scrolled ? " scrolled" : ""}`}>
         <Link href="/" className="logo" aria-label="fliq home">
-          <span className="logo-mark"><I.Logo /></span>
-          fliq
+          <img src="/brand/fliq-wordmark-light.svg" alt="fliq" width={70} height={47} />
         </Link>
         <nav className="nav-links" aria-label="Main">
           {LINKS.map((l) => (

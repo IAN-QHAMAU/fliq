@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PosterCard } from "@/components/Card";
 import { Pager } from "@/components/Pager";
+import { Empty } from "@/components/Empty";
 import { SetupNotice } from "@/components/SetupNotice";
 import { getMood } from "@/lib/genres";
+import { Stub } from "@/components/Stub";
 import { discover, hasTmdbKey } from "@/lib/tmdb";
 import type { MediaType } from "@/lib/types";
 
@@ -41,7 +43,7 @@ export default async function MoodPage({ params, searchParams }: Props) {
   return (
     <div className="page">
       <Link href="/discover" className="row-link" style={{ marginLeft: 0 }}>← All moods</Link>
-      <h1 className="page-title display"><span aria-hidden="true">{mood.emoji}</span> {mood.label}</h1>
+      <div className="mood-head"><Stub mood={mood.stub} color={mood.tint} size={96} tilt={-6} /><h1 className="page-title display">{mood.label}</h1></div>
       <p className="muted" style={{ fontSize: 17, marginTop: 0 }}>{mood.blurb}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "22px 0 28px" }}>
         <Link className="chip" aria-current={type === "movie" ? "page" : undefined} href={base({ type: "movie" })}>Films</Link>
@@ -54,7 +56,7 @@ export default async function MoodPage({ params, searchParams }: Props) {
       {items.length ? (
         <div className="grid">{items.map((t) => <PosterCard key={t.id} t={t} />)}</div>
       ) : (
-        <div className="empty"><h3>Nothing here yet</h3>Try another mood or switch between films and series.</div>
+        <Empty mood="searching" title="Nothing here yet">Try another mood or switch between films and series.</Empty>
       )}
       <Pager page={page} totalPages={totalPages} base={base({})} />
     </div>

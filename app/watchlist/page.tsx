@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PosterCard } from "@/components/Card";
 import { useWatchlist, toggleWatchlist } from "@/lib/store";
 import * as I from "@/components/Icons";
+import { Empty } from "@/components/Empty";
 
 export default function WatchlistPage() {
   const list = useWatchlist();
@@ -12,11 +13,10 @@ export default function WatchlistPage() {
       <p className="eyebrow">Saved on this device</p>
       <h1 className="page-title display">Watchlist</h1>
       {list.length === 0 ? (
-        <div className="empty">
-          <h3>Nothing saved yet</h3>
+        <Empty mood="sleepy" title="Nothing saved yet">
           <p>Tap <b>+ Watchlist</b> on any film or series to keep it here.</p>
-          <Link href="/discover" className="btn btn-primary" style={{ marginTop: 12 }}><I.Compass /> Find something</Link>
-        </div>
+          <Link href="/discover" className="btn btn-primary"><I.Compass /> Find something</Link>
+        </Empty>
       ) : (
         <>
           <p className="muted">{list.length} title{list.length > 1 ? "s" : ""}</p>
