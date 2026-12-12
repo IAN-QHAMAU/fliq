@@ -4,14 +4,18 @@ import { PosterCard, WideCard } from "@/components/Card";
 import { MoodStrip } from "@/components/MoodStrip";
 import { ContinueRow } from "@/components/ContinueRow";
 import { SetupNotice } from "@/components/SetupNotice";
-import { getAiringTv, getFree, getHeroExtras, getNowPlaying, getPopular, getTopRated, getTrending, getUpcoming, hasTmdbKey } from "@/lib/tmdb";
-import { getRegion } from "@/lib/region";
+import { getAiringTv, getFree, getOnServices, getHeroExtras, getNowPlaying, getPopular, getTopRated, getTrending, getUpcoming, hasTmdbKey } from "@/lib/tmdb";
+import { getRegion, getServices } from "@/lib/region";
+import { getFreeFilms } from "@/lib/youtube";
+import { FreeFilmCard } from "@/components/FreeFilmCard";
+import Link from "next/link";
 import type { Title } from "@/lib/types";
 
 const safe = <T,>(p: Promise<T>, fallback: T) => p.catch((e) => { console.error("[home]", e?.message); return fallback; });
 
 export default async function HomePage() {
   const region = await getRegion();
+  const services = await getServices();
   if (!hasTmdbKey()) return <SetupNotice />;
 
   const [trending, trendingDay, nowPlaying, upcoming, popularTv, topMovies, topTv, airing, freeMovies, freeTv] = await Promise.all([
@@ -25,6 +29,11 @@ export default async function HomePage() {
     safe(getAiringTv(), [] as Title[]),
     safe(getFree("movie", region).then((r) => r.items), [] as Title[]),
     safe(getFree("tv", region).then((r) => r.items), [] as Title[]),
+  ]);
+  const [inApp, mineMovies, mineTv] = await Promise.all([
+    safe(getFreeFilms(region), []),
+    services.length ? safe(getOnServices("movie", region, services).then((r) => r.items), [] as Title[]) : Promise.resolve([] as Title[]),
+    services.length ? safe(getOnServices("tv", region, services).then((r) => r.items), [] as Title[]) : Promise.resolve([] as Title[]),
   ]);
 
   // Thin local listings (common outside the US): top up with worldwide titles.
@@ -53,6 +62,30 @@ export default async function HomePage() {
         <Row title="In theaters now" href="/discover/list/now-playing">
           {theaters.map((t) => <WideCard key={t.id} t={t} />)}
         </Row>
+        {inApp.length > 0 && (
+          <Row title="Free in fliq · press play" href="/free">
+            {inApp.slice(0, 20).map((f) => <FreeFilmCard key={f.id} f={f} />)}
+          </Row>
+        )}
+        {mineMovies.length > 0 && (
+          <Row title="Films on your services" href="/discover/list/mine-movies" variant="poster">
+            {mineMovies.map((t) => <PosterCard key={t.id} t={t} />)}
+          </Row>
+        )}
+        {mineTv.length > 0 && (
+          <Row title="Series on your services" href="/discover/list/mine-tv">
+            {mineTv.map((t) => <WideCard key={t.id} t={t} />)}
+          </Row>
+        )}
+        {!services.length && (
+          <div className="svc-nudge">
+            <div>
+              <strong>Got Netflix, Prime or Crunchyroll?</strong>
+              <p className="muted">Pick your apps and fliq will show what you can watch right now without paying extra.</p>
+            </div>
+            <Link href="/settings#services" className="btn btn-line btn-sm">Choose my services</Link>
+          </div>
+        )}
         {freeMovies.length > 0 && (
           <Row title="Free to watch" href="/discover/list/free-movies" variant="poster">
             {freeMovies.map((t) => <PosterCard key={t.id} t={t} />)}

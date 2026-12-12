@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Providers, TitleDetail } from "@/lib/types";
 import { backdropSrcSet, img, posterSrcSet } from "@/lib/images";
 import { runtimeLabel, year } from "@/lib/genres";
@@ -10,11 +11,26 @@ import { SeasonBrowser } from "./SeasonBrowser";
 import { VideoStrip } from "./VideoStrip";
 import { ShareButton } from "./ShareButton";
 import * as I from "./Icons";
+import type { FreeFilm } from "@/lib/youtube";
 
-export function TitleView({ d, providers, region }: { d: TitleDetail; providers: Providers | null; region: string }) {
-  // A free (or ad-supported) legal option beats a subscription, so lead with it.
+export function TitleView({
+  d,
+  providers,
+  region,
+  services = [],
+  freeFilm = null,
+}: {
+  d: TitleDetail;
+  providers: Providers | null;
+  region: string;
+  services?: number[];
+  freeFilm?: FreeFilm | null;
+}) {
+  // Best way in, in order: an app you already pay for, then a free legal option, then any subscription.
+  const yours = providers?.stream.find((p) => services.includes(p.id)) ?? providers?.free.find((p) => services.includes(p.id));
   const firstFree = providers?.free[0];
-  const firstStream = firstFree ?? providers?.stream[0];
+  const firstStream = yours ?? firstFree ?? providers?.stream[0];
+  const ctaLabel = yours ? `Watch on ${yours.name} · yours` : firstFree ? `Watch free on ${firstFree.name}` : `Watch on ${firstStream?.name}`;
   const released = d.date && d.date <= new Date().toISOString().slice(0, 10);
 
   return (
@@ -50,12 +66,17 @@ export function TitleView({ d, providers, region }: { d: TitleDetail; providers:
             <div className="genres">{d.genres.map((g) => <span key={g}>{g}</span>)}</div>
             <p className="overview">{d.overview}</p>
             <div className="hero-cta">
+              {freeFilm && (
+                <Link className="btn btn-accent" href={`/watch/${freeFilm.id}`}>
+                  <I.Play /> Watch free in fliq
+                </Link>
+              )}
               {firstStream && providers && (
-                <a className="btn btn-accent" href={providers.link} target="_blank" rel="noreferrer">
-                  <I.Play /> {firstFree ? `Watch free on ${firstFree.name}` : `Watch on ${firstStream.name}`}
+                <a className={`btn ${freeFilm ? "btn-line" : "btn-accent"}`} href={providers.link} target="_blank" rel="noreferrer">
+                  <I.Play /> {ctaLabel}
                 </a>
               )}
-              <TrailerButton videos={d.videos} title={d.title} variant={firstStream ? "ghost" : "primary"} label="Trailer" />
+              <TrailerButton videos={d.videos} title={d.title} variant={firstStream || freeFilm ? "ghost" : "primary"} label="Trailer" />
               <WatchlistButton t={{ id: d.id, mediaType: d.mediaType, title: d.title, posterPath: d.posterPath, backdropPath: d.backdropPath, date: d.date, voteAverage: d.voteAverage }} />
               <ShareButton title={d.title} />
             </div>
@@ -63,7 +84,7 @@ export function TitleView({ d, providers, region }: { d: TitleDetail; providers:
         </div>
       </section>
 
-      <WhereToWatch providers={providers} region={region} title={d.title} />
+      <WhereToWatch providers={providers} region={region} title={d.title} services={services} />
 
       {d.mediaType === "tv" && <SeasonBrowser tvId={d.id} seasons={d.seasons} />}
 

@@ -68,7 +68,7 @@ export function toggleWatchlist(t: Omit<SavedTitle, "savedAt">) {
 
 /* ---------- playback progress (library + classics) ---------- */
 
-export type Progress = { id: string; position: number; duration: number; updatedAt: number; title: string; kind: "library" | "classic"; thumb?: string | null };
+export type Progress = { id: string; position: number; duration: number; updatedAt: number; title: string; kind: "library" | "classic" | "free"; thumb?: string | null };
 
 const progress = createStore<Record<string, Progress>>("fliq:progress", {});
 export const useProgress = progress.use;
@@ -93,18 +93,28 @@ export const clearProgress = (id: string) =>
 
 /* ---------- settings ---------- */
 
-export type Settings = { region: string; autoplayTrailers: boolean };
+/** services: TMDB provider ids of the streaming apps this person already pays for. */
+export type Settings = { region: string; autoplayTrailers: boolean; services: number[] };
 const settings = createStore<Settings>("fliq:settings", {
   region: process.env.NEXT_PUBLIC_DEFAULT_REGION || "KE",
   autoplayTrailers: true,
+  services: [],
 });
 export const useSettings = settings.use;
 export const updateSettings = (patch: Partial<Settings>) => {
   settings.update((s) => ({ ...s, ...patch }));
   if (patch.region) document.cookie = `fliq_region=${patch.region}; path=/; max-age=31536000; samesite=lax`;
+  // Mirrored to a cookie so server-rendered rows can filter by the apps you have.
+  if (patch.services) document.cookie = `fliq_services=${patch.services.join(".")}; path=/; max-age=31536000; samesite=lax`;
 };
 
+export function toggleService(id: number) {
+  const cur = settings.read().services ?? [];
+  updateSettings({ services: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] });
+}
+
 export function wipeAllLocalData() {
+  document.cookie = "fliq_services=; path=/; max-age=0";
   ["fliq:watchlist", "fliq:progress", "fliq:settings"].forEach((k) => localStorage.removeItem(k));
   location.reload();
 }

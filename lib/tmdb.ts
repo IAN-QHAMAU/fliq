@@ -108,6 +108,24 @@ export const freeParams = (region: string) => ({
 });
 export const getFree = (type: MediaType, region: string, page = 1) => discover(type, freeParams(region), page);
 
+/** Titles on any of the given streaming apps (subscription or free) in a region. */
+export const getOnServices = (type: MediaType, region: string, services: number[], page = 1) =>
+  discover(type, { watch_region: region, with_watch_providers: services.join("|"), with_watch_monetization_types: "flatrate|free|ads", "vote_count.gte": 50 }, page);
+
+/** Streaming apps available in a region (films + series merged), most popular first. */
+export async function getRegionServices(region: string) {
+  type P = { provider_id: number; provider_name: string; logo_path: string; display_priorities?: Record<string, number>; display_priority: number };
+  const [m, t] = await Promise.all(
+    (["movie", "tv"] as const).map((k) => tmdb<{ results: P[] }>(`/watch/providers/${k}`, { watch_region: region }, 86400).then((r) => r.results).catch(() => [] as P[])),
+  );
+  const byId = new Map<number, P>();
+  for (const p of [...m, ...t]) if (!byId.has(p.provider_id)) byId.set(p.provider_id, p);
+  return [...byId.values()]
+    .sort((a, b) => (a.display_priorities?.[region] ?? a.display_priority) - (b.display_priorities?.[region] ?? b.display_priority))
+    .slice(0, 60)
+    .map((p) => ({ id: p.provider_id, name: p.provider_name, logoPath: p.logo_path }));
+}
+
 export async function search(query: string, page = 1) {
   const data = await tmdb<{ results: (RawItem & { media_type: string; profile_path?: string; known_for_department?: string })[]; total_pages: number }>(
     "/search/multi",

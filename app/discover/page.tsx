@@ -5,6 +5,7 @@ import { MoodCard } from "@/components/MoodStrip";
 export const metadata = { title: "Discover" };
 
 const LISTS = [
+  { slug: "mine-movies", label: "On my services" },
   { slug: "free-movies", label: "Free films" },
   { slug: "free-tv", label: "Free series" },
   { slug: "trending", label: "Trending this week" },
