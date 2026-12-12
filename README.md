@@ -23,7 +23,7 @@ npm run dev
 
 1. Import the repo on Vercel.
 2. Settings → Environments → Production → Branch Tracking: set the branch to deploy (e.g. `fliq-updates`).
-3. Settings → Environment Variables: add `TMDB_API_KEY` (and optionally `NEXT_PUBLIC_DEFAULT_REGION`, default `KE`).
+3. Settings → Environment Variables: add `TMDB_API_KEY`, optionally `YOUTUBE_API_KEY` (YouTube Data API v3, turns on "Free in fliq") and `NEXT_PUBLIC_DEFAULT_REGION` (default `KE`).
 4. Redeploy.
 
 Library and Classics work without a TMDB key.

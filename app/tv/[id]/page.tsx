@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { TitleView } from "@/components/TitleView";
 import { SetupNotice } from "@/components/SetupNotice";
 import { getDetail, getProviders, hasTmdbKey } from "@/lib/tmdb";
-import { getRegion } from "@/lib/region";
+import { getRegion, getServices } from "@/lib/region";
 import { img } from "@/lib/images";
 
 type Props = { params: Promise<{ id: string }> };
@@ -23,5 +23,5 @@ export default async function Page({ params }: Props) {
   const region = await getRegion();
   const [d, providers] = await Promise.all([getDetail("tv", id, region).catch(() => null), getProviders("tv", id, region).catch(() => null)]);
   if (!d) notFound();
-  return <TitleView d={d} providers={providers} region={region} />;
+  return <TitleView d={d} providers={providers} region={region} services={await getServices()} />;
 }

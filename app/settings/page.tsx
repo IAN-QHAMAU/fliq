@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { updateSettings, useSettings, wipeAllLocalData } from "@/lib/store";
 import { formatBytes, listVault, requestPersistence, storageEstimate } from "@/lib/vault";
 import { REGIONS } from "@/lib/regions";
+import { ServicePicker } from "@/components/ServicePicker";
 
 export default function SettingsPage() {
   const s = useSettings();
@@ -29,6 +30,12 @@ export default function SettingsPage() {
         <select className="region-select" value={s.region} onChange={(e) => updateSettings({ region: e.target.value })}>
           {REGIONS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </select>
+      </div>
+
+      <div className="form-row" id="services" style={{ display: "block" }}>
+        <strong>My services</strong>
+        <p>Tick the apps you already have. fliq puts what’s on them first, marks them on every title, and can filter moods to just your apps.</p>
+        <ServicePicker />
       </div>
 
       <div className="form-row">

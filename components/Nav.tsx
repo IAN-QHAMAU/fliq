@@ -8,7 +8,8 @@ import * as I from "./Icons";
 const LINKS = [
   { href: "/", label: "Home", icon: I.Home },
   { href: "/discover", label: "Discover", icon: I.Compass },
-  { href: "/classics", label: "Classics", icon: I.Film },
+  { href: "/free", label: "Free", icon: I.Play },
+  { href: "/classics", label: "Classics", icon: I.Film, desktopOnly: true },
   { href: "/library", label: "My Library", short: "Library", icon: I.Library },
   { href: "/watchlist", label: "Watchlist", short: "Saved", icon: I.Bookmark },
 ];
@@ -47,7 +48,7 @@ export function Nav() {
         </div>
       </header>
       <nav className="tabs" aria-label="Tabs">
-        {LINKS.map((l) => {
+        {LINKS.filter((l) => !("desktopOnly" in l)).map((l) => {
           const Icon = l.icon;
           return (
             <Link key={l.href} href={l.href} aria-current={isActive(path, l.href) ? "page" : undefined}>

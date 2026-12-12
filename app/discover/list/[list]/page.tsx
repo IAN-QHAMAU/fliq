@@ -3,11 +3,11 @@ import Link from "next/link";
 import { PosterCard } from "@/components/Card";
 import { Pager } from "@/components/Pager";
 import { SetupNotice } from "@/components/SetupNotice";
-import { getFree, hasTmdbKey, listPage } from "@/lib/tmdb";
-import { getRegion } from "@/lib/region";
+import { getFree, getOnServices, hasTmdbKey, listPage } from "@/lib/tmdb";
+import { getRegion, getServices } from "@/lib/region";
 import type { MediaType } from "@/lib/types";
 
-const LISTS: Record<string, { title: string; path: string; type: MediaType; regional?: boolean; free?: boolean }> = {
+const LISTS: Record<string, { title: string; path: string; type: MediaType; regional?: boolean; free?: boolean; mine?: boolean }> = {
   trending: { title: "Trending this week", path: "/trending/all/week", type: "movie" },
   "now-playing": { title: "In theaters", path: "/movie/now_playing", type: "movie", regional: true },
   upcoming: { title: "Coming soon", path: "/movie/upcoming", type: "movie", regional: true },
@@ -18,6 +18,8 @@ const LISTS: Record<string, { title: string; path: string; type: MediaType; regi
   "top-tv": { title: "Top rated series", path: "/tv/top_rated", type: "tv" },
   "free-movies": { title: "Free films", path: "", type: "movie", regional: true, free: true },
   "free-tv": { title: "Free series", path: "", type: "tv", regional: true, free: true },
+  "mine-movies": { title: "Films on your services", path: "", type: "movie", regional: true, mine: true },
+  "mine-tv": { title: "Series on your services", path: "", type: "tv", regional: true, mine: true },
 };
 
 type Props = { params: Promise<{ list: string }>; searchParams: Promise<{ page?: string }> };
@@ -33,7 +35,20 @@ export default async function ListPage({ params, searchParams }: Props) {
   if (!hasTmdbKey()) return <SetupNotice />;
   const page = Math.max(1, Number((await searchParams).page) || 1);
   const region = cfg.regional ? await getRegion() : undefined;
-  const { items, totalPages } = await (cfg.free ? getFree(cfg.type, region!, page) : listPage(cfg.path, cfg.type, page, { region })).catch(
+  const services = cfg.mine ? await getServices() : [];
+  if (cfg.mine && !services.length)
+    return (
+      <div className="page">
+        <h1 className="page-title display">{cfg.title}</h1>
+        <p className="muted">Pick the apps you have first. <Link href="/settings#services" className="row-link">Choose my services →</Link></p>
+      </div>
+    );
+  const { items, totalPages } = await (cfg.free
+    ? getFree(cfg.type, region!, page)
+    : cfg.mine
+      ? getOnServices(cfg.type, region!, services, page)
+      : listPage(cfg.path, cfg.type, page, { region })
+  ).catch(
     () => ({ items: [], totalPages: 0 }),
   );
 

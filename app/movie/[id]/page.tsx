@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { TitleView } from "@/components/TitleView";
 import { SetupNotice } from "@/components/SetupNotice";
 import { getDetail, getProviders, hasTmdbKey } from "@/lib/tmdb";
-import { getRegion } from "@/lib/region";
+import { getRegion, getServices } from "@/lib/region";
+import { findFreeFilm } from "@/lib/youtube";
 import { img } from "@/lib/images";
 
 type Props = { params: Promise<{ id: string }> };
@@ -23,5 +24,6 @@ export default async function Page({ params }: Props) {
   const region = await getRegion();
   const [d, providers] = await Promise.all([getDetail("movie", id, region).catch(() => null), getProviders("movie", id, region).catch(() => null)]);
   if (!d) notFound();
-  return <TitleView d={d} providers={providers} region={region} />;
+  const [services, freeFilm] = await Promise.all([getServices(), findFreeFilm(d.title, d.date, region).catch(() => null)]);
+  return <TitleView d={d} providers={providers} region={region} services={services} freeFilm={freeFilm} />;
 }
